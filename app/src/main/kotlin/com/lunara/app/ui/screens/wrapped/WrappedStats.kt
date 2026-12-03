@@ -4,7 +4,9 @@
  *
  * Holds the aggregated play counts and timestamps for weekly, monthly, and yearly wrapped views.
  */
-import androidx.annotation.Immutable
+package com.lunara.app.ui.screens.wrapped
+
+import androidx.compose.runtime.Immutable
 
 @Immutable
 data class WrappedStats(

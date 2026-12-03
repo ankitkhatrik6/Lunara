@@ -65,7 +65,6 @@ import com.lunara.app.ui.theme.SpotifyTextPrimary
 import com.lunara.app.utils.LocalMusic
 import com.lunara.app.LocalPlayerAwareWindowInsets
 import com.lunara.app.R
-import com.lunara.app.constants.LocalMusicFoldersKey
 import com.lunara.app.constants.ShowLikedPlaylistKey
 import com.lunara.app.constants.ShowTopPlaylistKey
 import com.lunara.app.constants.ShowDownloadedPlaylistKey
@@ -83,6 +82,7 @@ import com.lunara.app.ui.component.LunaraPlaylistPalette
 import com.lunara.app.ui.component.LunaraSectionHeader
 import com.lunara.app.viewmodels.YoursViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 private const val LONG_RATIO = 3.0f
@@ -106,7 +106,6 @@ fun LunaraLibraryHome(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val localMusicFolders = rememberSaveable { context.dataStore.data.map { it[LocalMusicFoldersKey] ?: emptySet() } }
     var localGranted by remember { mutableStateOf(LocalMusic.hasPermission(context)) }
     val audioPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -118,9 +117,9 @@ fun LunaraLibraryHome(
             }
         }
     val topThumbs by viewModel.topThumbnails.collectAsStateWithLifecycle()
-    val (showLiked) = rememberSaveable { context.dataStore.data.map { it[ShowLikedPlaylistKey] ?: true } }
-    val (showTop) = rememberSaveable { context.dataStore.data.map { it[ShowTopPlaylistKey] ?: true } }
-    val (showDownloaded) = rememberSaveable { context.dataStore.data.map { it[ShowDownloadedPlaylistKey] ?: true } }
+    val showLiked by context.dataStore.data.map { it[ShowLikedPlaylistKey] ?: true }.collectAsStateWithLifecycle(initialValue = true)
+    val showTop by context.dataStore.data.map { it[ShowTopPlaylistKey] ?: true }.collectAsStateWithLifecycle(initialValue = true)
+    val showDownloaded by context.dataStore.data.map { it[ShowDownloadedPlaylistKey] ?: true }.collectAsStateWithLifecycle(initialValue = true)
     val songsWord = stringResource(R.string.songs).lowercase()
 
     var selectedTab by rememberSaveable { mutableStateOf(LibraryTab.ALL) }
@@ -248,15 +247,12 @@ fun LunaraLibraryHome(
         // ---- Lunara Wrapped section ----
         // Check if today is a special day (Sunday/1st/Jan 1) and show wrapped if first time
         val wrapped = WrappedStats()
-        val isWrappedDay = isWrappedDayLocal()
-        item("lunara_wrapped") {
-            if (isWrappedDay) {
+        if (isWrappedDayLocal()) {
+            item("lunara_wrapped") {
                 LunaraWrappedPopup(
                     onDismissed = { /* handled internally */ },
                     wrappedStats = wrapped,
                 )
-            } else {
-                Spacer(Modifier.weight(1f))
             }
         }
 
@@ -352,7 +348,7 @@ fun LunaraLibraryHome(
         // ---- Created by you ----
         if ((selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.PLAYLISTS) && userPlaylists.isNotEmpty()) {
             item("cby_head") {
-                LunaraSectionHeader(stringResource(id = R.string.created_by_you)),
+                LunaraSectionHeader(stringResource(id = R.string.created_by_you))
             }
             itemsIndexed(userPlaylists.chunked(2), key = { _, row -> "cby_${row.first().id}" }) { rowIndex, rowItems ->
                 Row(
@@ -380,7 +376,7 @@ fun LunaraLibraryHome(
         // ---- Artists you liked ----
         if ((selectedTab == LibraryTab.ALL || selectedTab == LibraryTab.ARTISTS) && artists.isNotEmpty()) {
             item("art_head") {
-                LunaraSectionHeader(stringResource(id = R.string.artists_you_liked)),
+                LunaraSectionHeader(stringResource(id = R.string.artists_you_liked))
             }
             item("art_rail") {
                 LazyRow(
@@ -423,8 +419,7 @@ private fun LongPad(content: @Composable () -> Unit) {
  * Checks if today is a wrapped day (Sunday, first of month, or first of year).
  * Also tracks if the wrapped has been shown this cycle using data store.
  */
-@Composable
-private fun isWrappedDayLocal(context: Context = LocalContext.current): Boolean {
+private fun isWrappedDayLocal(): Boolean {
     val today = java.time.LocalDate.now()
     val isSunday = today.dayOfWeek == java.time.DayOfWeek.SUNDAY
     val isFirstOfMonth = today.dayOfMonth == 1
@@ -474,21 +469,21 @@ fun LunaraWrappedPopup(
                 )
                 if (wrappedStats.weeklyPlayCount > 0) {
                     wrappedCountRow(
-                        icon = R.drawable.ic_weekly,
+                        icon = R.drawable.trending_up,
                         count = wrappedStats.weeklyPlayCount,
                         label = R.string.weekly,
                     )
                 }
                 if (wrappedStats.monthlyPlayCount > 0) {
                     wrappedCountRow(
-                        icon = R.drawable.ic_monthly,
+                        icon = R.drawable.trending_up,
                         count = wrappedStats.monthlyPlayCount,
                         label = R.string.monthly,
                     )
                 }
                 if (wrappedStats.yearlyPlayCount > 0) {
                     wrappedCountRow(
-                        icon = R.drawable.ic_yearly,
+                        icon = R.drawable.trending_up,
                         count = wrappedStats.yearlyPlayCount,
                         label = R.string.yearly,
                     )
@@ -499,7 +494,7 @@ fun LunaraWrappedPopup(
                 ) {
                     Text(
                         text = stringResource(id = R.string.dismiss),
-                        style = MaterialTheme.typography.button,
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
             }
