@@ -1461,7 +1461,7 @@ fun HomeScreen(
                                         .padding(16.dp),
                                 colors =
                                     CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     ),
                             ) {
                                 Box(
@@ -1483,7 +1483,7 @@ fun HomeScreen(
                                             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                                         ) {
                                             Text(
-                                                text = stringResource(R.string.wrapped_ready_title),
+                                                text = stringResource(R.string.wrapped_home_title),
                                                 style =
                                                     MaterialTheme.typography.headlineLarge.copy(
                                                         fontFamily = bbhFont,
@@ -1492,7 +1492,7 @@ fun HomeScreen(
                                             )
                                             Spacer(modifier = Modifier.height(8.dp))
                                             Text(
-                                                text = stringResource(R.string.wrapped_ready_subtitle),
+                                                text = stringResource(R.string.wrapped_home_subtitle),
                                                 style =
                                                     MaterialTheme.typography.bodyLarge.copy(
                                                         textAlign = TextAlign.Center,
@@ -1502,7 +1502,7 @@ fun HomeScreen(
                                             Button(onClick = {
                                                 navController.navigate("wrapped")
                                             }) {
-                                                Text(stringResource(R.string.open))
+                                                Text(stringResource(R.string.wrapped_home_cta))
                                             }
                                         }
                                     } else {

@@ -1,9 +1,3 @@
-/**
- * Ankit Khatri KC (C) 2026
- * Metrolist Project (C) 2026
- * Licensed under GPL-3.0
- */
-
 package com.lunara.app.ui.screens.wrapped.pages
 
 import androidx.compose.animation.core.Animatable
@@ -44,8 +38,9 @@ import kotlin.random.Random
 
 @Composable
 fun WrappedMinutesScreen(
-    messagePair: MessagePair?, totalMinutes: Long,
-    isVisible: Boolean
+    messagePair: MessagePair?,
+    totalMinutes: Long,
+    isVisible: Boolean,
 ) {
     val animatedMinutes = remember { Animatable(0f) }
     val textMeasurer = rememberTextMeasurer()
@@ -97,7 +92,8 @@ fun WrappedMinutesScreen(
             verticalArrangement = Arrangement.Center
         ) {
             FormattedText(
-                text = messagePair?.tease ?: "", modifier = Modifier.padding(horizontal = 24.dp),
+                text = messagePair?.tease ?: "",
+                modifier = Modifier.padding(horizontal = 24.dp),
                 style = MaterialTheme.typography.headlineSmall.copy(color = Color.White, textAlign = TextAlign.Center)
             )
             Spacer(Modifier.height(32.dp))
@@ -127,7 +123,8 @@ fun WrappedMinutesScreen(
             }
             Spacer(Modifier.height(16.dp))
             FormattedText(
-                text = messagePair?.reveal ?: "", modifier = Modifier.padding(horizontal = 24.dp),
+                text = messagePair?.reveal ?: "",
+                modifier = Modifier.padding(horizontal = 24.dp),
                 style = MaterialTheme.typography.bodyLarge.copy(color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center)
             )
         }
@@ -137,7 +134,7 @@ fun WrappedMinutesScreen(
 @Composable
 fun FormattedText(text: String, modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle) {
     val annotatedString = buildAnnotatedString {
-        val parts = text.split("(?=\\*\\*)|(?<=\\*\\*)".toRegex())
+        val parts = text.split("(?:\\*\\*)|(?<=\\*\\*)".toRegex())
         var isBold = false
         for (part in parts) {
             if (part == "**") isBold = !isBold

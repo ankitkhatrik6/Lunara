@@ -44,7 +44,7 @@ import com.lunara.app.ui.theme.bbh_bartle
 fun WrappedStoryScreen(
     state: WrappedState,
     onShare: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     val topSong = state.topSongs.firstOrNull()
     val topArtist = state.topArtists.firstOrNull()

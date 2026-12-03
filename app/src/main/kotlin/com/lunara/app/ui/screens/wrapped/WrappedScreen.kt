@@ -53,6 +53,7 @@ import com.lunara.app.ui.screens.wrapped.WrappedStoryShare
 import com.lunara.app.ui.screens.wrapped.pages.ConclusionPage
 import com.lunara.app.ui.screens.wrapped.pages.PlaylistPage
 import com.lunara.app.ui.screens.wrapped.pages.WrappedIntro
+import com.lunara.app.ui.screens.wrapped.pages.WrappedListeningAgeScreen
 import com.lunara.app.ui.screens.wrapped.pages.WrappedMinutesScreen
 import com.lunara.app.ui.screens.wrapped.pages.WrappedMinutesTease
 import com.lunara.app.ui.screens.wrapped.pages.WrappedStoryScreen
@@ -76,6 +77,8 @@ sealed class WrappedScreenType {
     object MinutesTease : WrappedScreenType()
 
     object MinutesReveal : WrappedScreenType()
+
+    object ListeningAge : WrappedScreenType()
 
     object TotalSongs : WrappedScreenType()
 
@@ -173,6 +176,7 @@ fun WrappedScreenContent() {
                 WrappedScreenType.Welcome,
                 WrappedScreenType.MinutesTease,
                 WrappedScreenType.MinutesReveal,
+                WrappedScreenType.ListeningAge,
                 WrappedScreenType.TotalSongs,
                 WrappedScreenType.TopSongReveal,
                 WrappedScreenType.Top5Songs,
@@ -189,6 +193,14 @@ fun WrappedScreenContent() {
     val pagerState = rememberPagerState(pageCount = { screens.size })
     val state by manager.state.collectAsStateWithLifecycle()
     val isMuted by audioService.isMuted.collectAsStateWithLifecycle()
+    val shareKind =
+        when (screens.getOrNull(pagerState.currentPage)) {
+            WrappedScreenType.MinutesReveal -> WrappedShareKind.Minutes
+            WrappedScreenType.ListeningAge -> WrappedShareKind.ListeningAge
+            WrappedScreenType.Top5Songs -> WrappedShareKind.TopSongs
+            WrappedScreenType.Top5Artists -> WrappedShareKind.TopArtists
+            else -> null
+        }
     val messagePair =
         rememberSaveable(state.totalMinutes, saver = messagePairSaver) {
             WrappedRepository.getMessage(state.totalMinutes)
@@ -219,6 +231,21 @@ fun WrappedScreenContent() {
                     }
                 },
                 actions = {
+                    if (state.isDataReady && shareKind != null) {
+                        IconButton(
+                            onClick = {
+                                (view.context as? android.app.Activity)?.let { activity ->
+                                    WrappedStoryShare.share(activity, state, shareKind)
+                                }
+                            },
+                        ) {
+                            Icon(
+                                painter = painterResource(android.R.drawable.ic_menu_share),
+                                contentDescription = stringResource(R.string.wrapped_story_share),
+                                tint = Color.White,
+                            )
+                        }
+                    }
                     IconButton(onClick = { audioService.toggleMute() }) {
                         val icon = if (isMuted) R.drawable.volume_off else R.drawable.volume_up
                         Icon(painterResource(icon), "Mute", tint = Color.White)
@@ -247,7 +274,12 @@ fun WrappedScreenContent() {
                 }
 
                 is WrappedScreenType.Welcome -> {
-                    WrappedIntro { scope.launch { pagerState.animateScrollToPage(page = 1) } }
+                    val introTrackId = state.trackMap[WrappedScreenType.Welcome]
+                    val introTrack = state.topSongs.firstOrNull { it.id == introTrackId }
+                    WrappedIntro(
+                        onNext = { scope.launch { pagerState.animateScrollToPage(page = 2) } },
+                        introTrack = introTrack,
+                    )
                 }
 
                 is WrappedScreenType.MinutesTease -> {
@@ -263,6 +295,13 @@ fun WrappedScreenContent() {
                         messagePair = messagePair,
                         totalMinutes = state.totalMinutes,
                         isVisible = pagerState.currentPage == screens.indexOf(WrappedScreenType.MinutesReveal),
+                    )
+                }
+
+                is WrappedScreenType.ListeningAge -> {
+                    WrappedListeningAgeScreen(
+                        listeningAgeYears = state.listeningAgeYears,
+                        isVisible = pagerState.currentPage == screens.indexOf(WrappedScreenType.ListeningAge),
                     )
                 }
 
