@@ -1,11 +1,13 @@
 package com.lunara.app.di
 
+import android.content.Context
 import com.lunara.app.db.DatabaseDao
 import com.lunara.app.ui.screens.wrapped.WrappedAudioService
 import com.lunara.app.ui.screens.wrapped.WrappedManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
