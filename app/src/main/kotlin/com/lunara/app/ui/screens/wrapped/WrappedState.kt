@@ -15,7 +15,6 @@ data class WrappedState(
     val accountInfo: AccountInfo? = null,
     val period: WrappedPeriod = WrappedPeriod.Yearly,
     val totalMinutes: Long = 0,
-    val listeningAgeYears: Int = 0,
     val topSongs: List<SongWithStats> = emptyList(),
     val topArtists: List<Artist> = emptyList(),
     val top5Albums: List<Album> = emptyList(),
@@ -25,5 +24,4 @@ data class WrappedState(
     val totalAlbums: Int = 0,
     val isDataReady: Boolean = false,
     val trackMap: Map<WrappedScreenType, String?> = emptyMap(),
-    val playlistCreationState: PlaylistCreationState = PlaylistCreationState.Idle
 )

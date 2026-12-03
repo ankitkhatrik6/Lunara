@@ -362,17 +362,4 @@
     <string name="wrapped_home_subtitle">See your year in music</string>
     <string name="wrapped_home_cta">View Wrapped</string>
     <string name="wrapped_intro_track_label">Your intro track</string>
-    <string name="wrapped_pick_period_hero">Your %1$d Wrapped</string>
-    <string name="wrapped_listening_age_title">Listening Age</string>
-    <string name="wrapped_listening_age_years">years of listening</string>
-    <string name="wrapped_listening_age_less_than_year">year of listening</string>
-    <string name="wrapped_listening_age_description">of music, added up over your listening year</string>
-    <!-- Sharing -->
-    <string name="wrapped_share_instagram_story">Instagram Story</string>
-    <string name="wrapped_share_download_device">Download to Device</string>
-    <string name="wrapped_share_copy_link">Copy Link</string>
-    <string name="wrapped_share_downloaded">Downloaded to Downloads folder</string>
-    <string name="wrapped_share_download_failed">Could not save the Wrapped image</string>
-    <string name="wrapped_share_link_copied">Link copied to clipboard</string>
-    <string name="wrapped_share_title">Share your Lunara Wrapped</string>
 </resources>

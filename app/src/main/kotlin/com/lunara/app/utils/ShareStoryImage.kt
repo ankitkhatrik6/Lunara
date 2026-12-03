@@ -16,6 +16,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.TextPaint
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.withClip
@@ -71,6 +72,7 @@ object ShareStoryImage {
         artist: String,
         link: String,
         kindLabel: String,
+        useBrandTypography: Boolean = false,
     ): Bitmap =
         withContext(Dispatchers.Default) {
             val bitmap = createBitmap(WIDTH, HEIGHT)
@@ -96,7 +98,12 @@ object ShareStoryImage {
 
             drawBackdrop(canvas, cover)
             drawCover(canvas, cover)
-            drawText(canvas, title, artist, kindLabel)
+            val titleTypeface = if (useBrandTypography) {
+                ResourcesCompat.getFont(context, R.font.bbh_bartle_regular)
+            } else {
+                null
+            }
+            drawText(canvas, title, artist, kindLabel, titleTypeface)
             drawFooter(canvas, context)
             cover?.recycle()
 
@@ -184,6 +191,7 @@ object ShareStoryImage {
         title: String,
         artist: String,
         kindLabel: String,
+        titleTypeface: Typeface?,
     ) {
         val center = WIDTH / 2f
         var y = HEIGHT * 0.10f + WIDTH * 0.78f + 72f
@@ -192,7 +200,7 @@ object ShareStoryImage {
             TextPaint().apply {
                 color = INK
                 textSize = 40f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
                 letterSpacing = 0.22f
                 textAlign = Paint.Align.CENTER
                 isAntiAlias = true
@@ -204,7 +212,7 @@ object ShareStoryImage {
             TextPaint().apply {
                 color = INK
                 textSize = 76f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                typeface = titleTypeface ?: Typeface.create("sans-serif", Typeface.BOLD)
                 textAlign = Paint.Align.CENTER
                 isAntiAlias = true
             }

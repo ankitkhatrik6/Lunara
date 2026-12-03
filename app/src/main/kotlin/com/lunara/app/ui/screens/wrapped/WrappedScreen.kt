@@ -8,10 +8,12 @@ package com.lunara.app.ui.screens.wrapped
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -44,19 +47,17 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lunara.app.LocalNavController
 import com.lunara.app.R
+import com.lunara.app.ui.component.LocalBottomSheetPageState
+import com.lunara.app.ui.menu.ShareStorySheet
+import com.lunara.app.ui.screens.wrapped.WrappedConstants
 import com.lunara.app.ui.screens.wrapped.LocalWrappedManager
-import com.lunara.app.ui.screens.wrapped.WrappedPeriod
-import com.lunara.app.ui.screens.wrapped.pages.WrappedPeriodPicker
+import com.lunara.app.utils.ShareLinks
 import com.lunara.app.ui.screens.wrapped.WrappedScreenType
 import com.lunara.app.ui.screens.wrapped.WrappedState
-import com.lunara.app.ui.screens.wrapped.WrappedStoryShare
 import com.lunara.app.ui.screens.wrapped.pages.ConclusionPage
-import com.lunara.app.ui.screens.wrapped.pages.PlaylistPage
 import com.lunara.app.ui.screens.wrapped.pages.WrappedIntro
-import com.lunara.app.ui.screens.wrapped.pages.WrappedListeningAgeScreen
 import com.lunara.app.ui.screens.wrapped.pages.WrappedMinutesScreen
 import com.lunara.app.ui.screens.wrapped.pages.WrappedMinutesTease
-import com.lunara.app.ui.screens.wrapped.pages.WrappedStoryScreen
 import com.lunara.app.ui.screens.wrapped.pages.WrappedTop5AlbumsScreen
 import com.lunara.app.ui.screens.wrapped.pages.WrappedTop5ArtistsScreen
 import com.lunara.app.ui.screens.wrapped.pages.WrappedTop5SongsScreen
@@ -69,16 +70,18 @@ import com.lunara.app.ui.screens.wrapped.pages.WrappedTotalSongsScreen
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
-sealed class WrappedScreenType {
-    object PeriodSelection : WrappedScreenType()
+private enum class WrappedShareKind {
+    Minutes,
+    TopSongs,
+    TopArtists,
+}
 
+sealed class WrappedScreenType {
     object Welcome : WrappedScreenType()
 
     object MinutesTease : WrappedScreenType()
 
     object MinutesReveal : WrappedScreenType()
-
-    object ListeningAge : WrappedScreenType()
 
     object TotalSongs : WrappedScreenType()
 
@@ -97,8 +100,6 @@ sealed class WrappedScreenType {
     object TopArtistReveal : WrappedScreenType()
 
     object Top5Artists : WrappedScreenType()
-
-    object Playlist : WrappedScreenType()
 
     object Conclusion : WrappedScreenType()
 }
@@ -138,6 +139,7 @@ fun WrappedScreenContent() {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val manager = LocalWrappedManager.current
+    val bottomSheetPageState = LocalBottomSheetPageState.current
     val audioService = remember { WrappedAudioService(view.context) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -172,11 +174,9 @@ fun WrappedScreenContent() {
     val screens =
         remember {
             listOf(
-                WrappedScreenType.PeriodSelection,
                 WrappedScreenType.Welcome,
                 WrappedScreenType.MinutesTease,
                 WrappedScreenType.MinutesReveal,
-                WrappedScreenType.ListeningAge,
                 WrappedScreenType.TotalSongs,
                 WrappedScreenType.TopSongReveal,
                 WrappedScreenType.Top5Songs,
@@ -186,7 +186,6 @@ fun WrappedScreenContent() {
                 WrappedScreenType.TotalArtists,
                 WrappedScreenType.TopArtistReveal,
                 WrappedScreenType.Top5Artists,
-                WrappedScreenType.Playlist,
                 WrappedScreenType.Conclusion,
             )
         }
@@ -196,7 +195,6 @@ fun WrappedScreenContent() {
     val shareKind =
         when (screens.getOrNull(pagerState.currentPage)) {
             WrappedScreenType.MinutesReveal -> WrappedShareKind.Minutes
-            WrappedScreenType.ListeningAge -> WrappedShareKind.ListeningAge
             WrappedScreenType.Top5Songs -> WrappedShareKind.TopSongs
             WrappedScreenType.Top5Artists -> WrappedShareKind.TopArtists
             else -> null
@@ -205,8 +203,6 @@ fun WrappedScreenContent() {
         rememberSaveable(state.totalMinutes, saver = messagePairSaver) {
             WrappedRepository.getMessage(state.totalMinutes)
         }
-
-    var showStory: Boolean by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit, state.period) {
         manager.prepare(state.period)
@@ -234,15 +230,53 @@ fun WrappedScreenContent() {
                     if (state.isDataReady && shareKind != null) {
                         IconButton(
                             onClick = {
-                                (view.context as? android.app.Activity)?.let { activity ->
-                                    WrappedStoryShare.share(activity, state, shareKind)
+                                val topSong = state.topSongs.firstOrNull()
+                                val topArtist = state.topArtists.firstOrNull()
+                                when (shareKind) {
+                                    WrappedShareKind.Minutes -> bottomSheetPageState.show {
+                                        ShareStorySheet(
+                                            coverArtUrl = topSong?.thumbnailUrl,
+                                            title = "${state.totalMinutes} minutes listened",
+                                            artist = "My year in music",
+                                            link = topSong?.let { ShareLinks.song(it.id) } ?: ShareLinks.SITE,
+                                            kindLabel = "LUNARA WRAPPED ${WrappedConstants.year()} · MINUTES",
+                                            useWrappedTypography = true,
+                                        )
+                                    }
+                                    WrappedShareKind.TopSongs -> topSong?.let { song ->
+                                        bottomSheetPageState.show {
+                                            ShareStorySheet(
+                                                coverArtUrl = song.thumbnailUrl,
+                                                title = song.title,
+                                                artist = song.artists.joinToString(", ") { it.name }.ifBlank { song.artistName.orEmpty() },
+                                                link = ShareLinks.song(song.id),
+                                                kindLabel = "LUNARA WRAPPED ${WrappedConstants.year()} · TOP SONG",
+                                                useWrappedTypography = true,
+                                            )
+                                        }
+                                    }
+                                    WrappedShareKind.TopArtists -> topArtist?.let { artist ->
+                                        bottomSheetPageState.show {
+                                            ShareStorySheet(
+                                                coverArtUrl = artist.artist.thumbnailUrl,
+                                                title = artist.artist.name,
+                                                artist = "My top artist of ${WrappedConstants.year()}",
+                                                link = ShareLinks.artist(artist.artist.id),
+                                                kindLabel = "LUNARA WRAPPED ${WrappedConstants.year()} · TOP ARTIST",
+                                                useWrappedTypography = true,
+                                            )
+                                        }
+                                    }
                                 }
                             },
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color.White),
                         ) {
                             Icon(
-                                painter = painterResource(android.R.drawable.ic_menu_share),
+                                painter = painterResource(R.drawable.share),
                                 contentDescription = stringResource(R.string.wrapped_story_share),
-                                tint = Color.White,
+                                tint = Color(0xFF14251C),
                             )
                         }
                     }
@@ -264,20 +298,11 @@ fun WrappedScreenContent() {
                     .padding(paddingValues),
         ) { page ->
             when (screens[page]) {
-                is WrappedScreenType.PeriodSelection -> {
-                    WrappedPeriodPicker { period ->
-                        scope.launch {
-                            manager.prepare(period)
-                            pagerState.animateScrollToPage(page = 1)
-                        }
-                    }
-                }
-
                 is WrappedScreenType.Welcome -> {
                     val introTrackId = state.trackMap[WrappedScreenType.Welcome]
                     val introTrack = state.topSongs.firstOrNull { it.id == introTrackId }
                     WrappedIntro(
-                        onNext = { scope.launch { pagerState.animateScrollToPage(page = 2) } },
+                        onNext = { scope.launch { pagerState.animateScrollToPage(page = 1) } },
                         introTrack = introTrack,
                     )
                 }
@@ -298,13 +323,6 @@ fun WrappedScreenContent() {
                     )
                 }
 
-                is WrappedScreenType.ListeningAge -> {
-                    WrappedListeningAgeScreen(
-                        listeningAgeYears = state.listeningAgeYears,
-                        isVisible = pagerState.currentPage == screens.indexOf(WrappedScreenType.ListeningAge),
-                    )
-                }
-
                 is WrappedScreenType.TotalSongs -> {
                     WrappedTotalSongsScreen(
                         uniqueSongCount = state.uniqueSongCount,
@@ -322,7 +340,6 @@ fun WrappedScreenContent() {
                 is WrappedScreenType.Top5Songs -> {
                     WrappedTop5SongsScreen(
                         topSongs = state.topSongs.take(5),
-                        isVisible = pagerState.currentPage == screens.indexOf(WrappedScreenType.Top5Songs),
                     )
                 }
 
@@ -364,33 +381,13 @@ fun WrappedScreenContent() {
                 is WrappedScreenType.Top5Artists -> {
                     WrappedTop5ArtistsScreen(
                         topArtists = state.topArtists,
-                        isVisible = pagerState.currentPage == screens.indexOf(WrappedScreenType.Top5Artists),
                     )
-                }
-
-                is WrappedScreenType.Playlist -> {
-                    PlaylistPage()
                 }
 
                 is WrappedScreenType.Conclusion -> {
-                    ConclusionPage(
-                        onClose = onClose,
-                        onShareStory = { showStory = true }
-                    )
+                    ConclusionPage(onClose = onClose)
                 }
             }
         }
-    }
-
-    // Premium story sharing overlay
-    if (showStory) {
-        WrappedStoryScreen(
-            state = state,
-            onShare = {
-                val activity = (view.context as android.app.Activity)
-                WrappedStoryShare.share(activity, state)
-            },
-            onClose = { showStory = false }
-        )
     }
 }

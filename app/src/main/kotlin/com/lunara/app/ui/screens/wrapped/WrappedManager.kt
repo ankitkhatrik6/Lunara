@@ -6,15 +6,11 @@
 
 package com.lunara.app.ui.screens.wrapped
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import com.lunara.innertube.YouTube
 import com.lunara.innertube.models.AccountInfo
 import com.lunara.app.constants.ArtistSongSortType
 import com.lunara.app.db.DatabaseDao
 import com.lunara.app.db.entities.Artist
-import com.lunara.app.db.entities.PlaylistEntity
 import com.lunara.app.db.entities.SongWithStats
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,78 +25,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.io.File
-import java.io.FileOutputStream
-import java.time.LocalDateTime
-import java.util.Calendar
-import java.util.UUID
-
-sealed class PlaylistCreationState {
-    object Idle : PlaylistCreationState()
-    object Creating : PlaylistCreationState()
-    object Success : PlaylistCreationState()
-}
 
 class WrappedManager(
     private val databaseDao: DatabaseDao,
-    private val context: Context
 ) {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     private val _state = MutableStateFlow(WrappedState())
     val state = _state.asStateFlow()
 
-    fun createPlaylist(imageResName: String, period: WrappedPeriod = WrappedPeriod.Yearly) {
-        if (_state.value.playlistCreationState != PlaylistCreationState.Idle) return
-
-        _state.update { it.copy(playlistCreationState = PlaylistCreationState.Creating) }
-        scope.launch {
-            try {
-                withContext(Dispatchers.IO) {
-                    val fromTimestamp = WrappedConstants.start(period)
-                    val toTimestamp = WrappedConstants.end(period)
-                    val allSongs = databaseDao.mostPlayedSongsStats(fromTimestamp, toTimeStamp = toTimestamp, limit = -1).first()
-
-                    val playlistId = UUID.randomUUID().toString()
-
-                    val drawableId = context.resources.getIdentifier(imageResName, "drawable", context.packageName)
-                    val bitmap = BitmapFactory.decodeResource(context.resources, drawableId)
-                    val file = File(context.cacheDir, "$playlistId.png")
-                    FileOutputStream(file).use {
-                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-                    }
-
-                    val newPlaylist = PlaylistEntity(
-                        id = playlistId,
-                        name = WrappedConstants.playlistName(period),
-                        thumbnailUrl = file.toURI().toString(),
-                        bookmarkedAt = LocalDateTime.now(),
-                        isEditable = true
-                    )
-                    databaseDao.insert(newPlaylist)
-
-                    val createdPlaylist = databaseDao.playlist(playlistId).first()
-                    if (createdPlaylist != null) {
-                        val songIds = allSongs.map { it.id to null }
-                        databaseDao.addSongsToPlaylist(createdPlaylist, songIds)
-                    } else {
-                        Timber.tag("WrappedManager")
-                            .e("Failed to retrieve created playlist with id: $playlistId")
-                    }
-                }
-                _state.update { it.copy(playlistCreationState = PlaylistCreationState.Success) }
-            } catch (e: Exception) {
-                Timber.tag("WrappedManager").e(e, "Error saving wrapped playlist")
-                _state.update { it.copy(playlistCreationState = PlaylistCreationState.Idle) }
-            }
-        }
-    }
-
-    private suspend fun generatePlaylistMap(period: WrappedPeriod = WrappedPeriod.Yearly) {
+    private suspend fun generateSoundtrackMap(period: WrappedPeriod = WrappedPeriod.Yearly) {
         val topSongs = _state.value.topSongs
         val topArtists = _state.value.topArtists
         if (topSongs.isEmpty()) {
-            Timber.tag("WrappedManager").w("Cannot generate playlist map, top songs list is empty.")
+            Timber.tag("WrappedManager").w("Cannot generate soundtrack map, top songs list is empty.")
             _state.update { it.copy(trackMap = emptyMap()) }
             return
         }
@@ -162,13 +100,9 @@ class WrappedManager(
             playlistMap[WrappedScreenType.TopArtistReveal] = artistSong
             playlistMap[WrappedScreenType.Top5Artists] = artistSong
 
-            // End Part
-            val endSongPool = topSongs.drop(2).take(3)
-            val endSong = endSongPool.randomOrNull()?.id ?: topSong.id
-            playlistMap[WrappedScreenType.Playlist] = endSong
             playlistMap[WrappedScreenType.Conclusion] = "2-p9DM2Xvsc"
 
-            Timber.tag("WrappedManager").d("Generated Playlist Map: $playlistMap")
+            Timber.tag("WrappedManager").d("Generated Wrapped soundtrack map: $playlistMap")
             _state.update { it.copy(trackMap = playlistMap) }
         }
     }
@@ -219,12 +153,11 @@ class WrappedManager(
                     uniqueArtistCount = results[5] as Int,
                     totalAlbums = results[6] as Int,
                     totalMinutes = (results[7] as Long) / 1000 / 60,
-                    listeningAgeYears = ((results[7] as Long) / 1000 / 60 / (365 * 24 * 60)).toInt(),
                 )
             }
         }
 
-        generatePlaylistMap(period)
+        generateSoundtrackMap(period)
         _state.update { it.copy(isDataReady = true) }
         Timber.tag("WrappedManager").d("Wrapped data preparation finished for $period")
     }

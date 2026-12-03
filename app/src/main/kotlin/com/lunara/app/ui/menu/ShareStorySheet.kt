@@ -66,15 +66,26 @@ fun ShareStorySheet(
     artist: String,
     link: String,
     kindLabel: String,
+    useWrappedTypography: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var image by remember { mutableStateOf<Bitmap?>(null) }
     var failed by remember { mutableStateOf(false) }
 
-    LaunchedEffect(coverArtUrl, title, artist, link, kindLabel) {
+    LaunchedEffect(coverArtUrl, title, artist, link, kindLabel, useWrappedTypography) {
         image =
-            runCatching { ShareStoryImage.create(context, coverArtUrl, title, artist, link, kindLabel) }
+            runCatching {
+                ShareStoryImage.create(
+                    context,
+                    coverArtUrl,
+                    title,
+                    artist,
+                    link,
+                    kindLabel,
+                    useBrandTypography = useWrappedTypography,
+                )
+            }
                 .onFailure { failed = true }
                 .getOrNull()
     }

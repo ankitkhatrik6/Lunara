@@ -29,6 +29,5 @@ internal fun provideWrappedManager(context: Context): WrappedManager {
     )
     return WrappedManager(
         databaseDao = entryPoint.databaseDao(),
-        context = context.applicationContext
     )
 }
