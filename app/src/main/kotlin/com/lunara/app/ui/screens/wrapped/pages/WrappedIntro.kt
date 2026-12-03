@@ -61,7 +61,7 @@ fun WrappedIntro(onNext: () -> Unit, introTrack: SongWithStats?) {
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                text = stringResource(R.string.wrapped_home_title),
+                text = stringResource(R.string.wrapped_home_title, WrappedConstants.year()),
                 style = MaterialTheme.typography.headlineMedium.copy(fontFamily = bbh_bartle),
                 color = Color.White,
                 textAlign = TextAlign.Center,

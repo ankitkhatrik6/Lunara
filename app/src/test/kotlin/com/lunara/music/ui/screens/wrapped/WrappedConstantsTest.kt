@@ -30,6 +30,12 @@ class WrappedConstantsTest {
     }
 
     @Test
+    fun `yearly wrapped labels the year being recapped`() {
+        assertEquals("2026", WrappedConstants.periodLabel(WrappedPeriod.Yearly, LocalDate.of(2026, 12, 3)))
+        assertEquals("2026", WrappedConstants.periodLabel(WrappedPeriod.Yearly, LocalDate.of(2027, 1, 10)))
+    }
+
+    @Test
     fun `a year covers every moment from new year to new year's eve`() {
         assertEquals(LocalDate.of(2026, 1, 1).atStartOfDay(), WrappedConstants.start(2026))
         assertEquals(2026, WrappedConstants.end(2026).year)

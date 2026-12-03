@@ -358,10 +358,11 @@
     <string name="wrapped_yearly_message">Check out your yearly wrapped summary</string>
 
     <!-- Home card -->
-    <string name="wrapped_home_title">Your Lunara Wrapped 2026 is here</string>
+    <string name="wrapped_home_title">Your Lunara Wrapped %1$d is here</string>
     <string name="wrapped_home_subtitle">See your year in music</string>
     <string name="wrapped_home_cta">View Wrapped</string>
     <string name="wrapped_intro_track_label">Your intro track</string>
+    <string name="wrapped_pick_period_hero">Your %1$d Wrapped</string>
     <string name="wrapped_listening_age_title">Listening Age</string>
     <string name="wrapped_listening_age_years">years of listening</string>
     <string name="wrapped_listening_age_less_than_year">year of listening</string>

@@ -66,9 +66,9 @@ object WrappedConstants {
         }
 
     /** Short label shown on story cards for [period]. */
-    fun periodLabel(period: WrappedPeriod): String = when (period) {
+    fun periodLabel(period: WrappedPeriod, today: LocalDate = LocalDate.now()): String = when (period) {
         WrappedPeriod.Weekly -> "This week"
         WrappedPeriod.Monthly -> "This month"
-        WrappedPeriod.Yearly -> "This year"
+        WrappedPeriod.Yearly -> year(today).toString()
     }
 }

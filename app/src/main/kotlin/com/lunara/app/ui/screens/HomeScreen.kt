@@ -83,8 +83,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -143,6 +141,7 @@ import com.lunara.app.ui.component.SongGridItem
 import com.lunara.app.ui.component.SongListItem
 import com.lunara.app.ui.component.SpeedDialGridItem
 import com.lunara.app.ui.component.YouTubeGridItem
+import com.lunara.app.ui.screens.wrapped.WrappedConstants
 import com.lunara.app.ui.component.YouTubeListItem
 import com.lunara.app.ui.component.shimmer.GridItemPlaceHolder
 import com.lunara.app.ui.component.shimmer.ShimmerHost
@@ -679,9 +678,6 @@ fun HomeScreen(
     LaunchedEffect(Unit) { viewModel.loadHomeData() }
 
     val shouldShowWrappedCard by viewModel.showWrappedCard.collectAsStateWithLifecycle()
-    val wrappedState by viewModel.wrappedManager.state.collectAsStateWithLifecycle()
-    val isWrappedDataReady = wrappedState.isDataReady
-
     val isLoggedIn =
         remember(innerTubeCookie) {
             "SAPISID" in parseCookieString(innerTubeCookie)
@@ -1206,6 +1202,77 @@ fun HomeScreen(
                 state = lazylistState,
                 contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
             ) {
+                if (selectedChip == null) {
+                    item(key = "wrapped_card") {
+                        AnimatedVisibility(visible = shouldShowWrappedCard) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            Brush.linearGradient(
+                                                listOf(
+                                                    MaterialTheme.colorScheme.primaryContainer,
+                                                    MaterialTheme.colorScheme.tertiaryContainer,
+                                                ),
+                                            ),
+                                        ),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(54.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.music_note),
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(30.dp),
+                                            )
+                                        }
+                                        Spacer(Modifier.width(14.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "LUNARA WRAPPED  /  ${WrappedConstants.year()}",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                            Spacer(Modifier.height(4.dp))
+                                            Text(
+                                                text = stringResource(R.string.wrapped_home_title, WrappedConstants.year()),
+                                                style = MaterialTheme.typography.titleLarge,
+                                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            )
+                                            Spacer(Modifier.height(3.dp))
+                                            Text(
+                                                text = stringResource(R.string.wrapped_home_subtitle),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                                            )
+                                            Spacer(Modifier.height(12.dp))
+                                            Button(onClick = { navController.navigate("wrapped") }) {
+                                                Text(stringResource(R.string.wrapped_home_cta))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Lunara header: account | logo + wordmark | settings,
                 // greeting card with overflowing hero image, and search bar
                 item(key = "home_header") {
@@ -1234,13 +1301,10 @@ fun HomeScreen(
                         // after all on a fresh install with nothing played yet.
                         forYouArt =
                             if (forYouFromMix) forYouSong?.thumbnail else picks.firstOrNull()?.thumbnailUrl,
-                        onForYouClick =
-                            
-                                null
-                            ,
+                        onForYouClick = null,
                         // The songs in the Speed dial grid, shuffled so the button does not
-                        // start on the same song every time. Albums, artists and playlists
-                        // in the grid open a page when tapped and are left out here.
+                        // start on the same song every time. Albums, artists and playlists in
+                        // the grid open a page when tapped and are left out here.
                         speedDialArt = speedDialOrder.firstOrNull()?.thumbnail,
                         onSpeedDialClick =
                             if (speedDialOrder.isNotEmpty()) {
@@ -1444,69 +1508,6 @@ fun HomeScreen(
                                 ) {
                                     items(sectionData.items.distinctBy { it.id }, key = { "home_chip_section_${it.id}" }) { item ->
                                         ytGridItem(item)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (selectedChip == null) {
-                    item(key = "wrapped_card") {
-                        AnimatedVisibility(visible = shouldShowWrappedCard) {
-                            Card(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                colors =
-                                    CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    ),
-                            ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (isWrappedDataReady) {
-                                        val bbhFont =
-                                            try {
-                                                FontFamily(Font(R.font.bbh_bartle_regular))
-                                            } catch (e: Exception) {
-                                                FontFamily.Default
-                                            }
-                                        Column(
-                                            modifier = Modifier.padding(16.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.wrapped_home_title),
-                                                style =
-                                                    MaterialTheme.typography.headlineLarge.copy(
-                                                        fontFamily = bbhFont,
-                                                        textAlign = TextAlign.Center,
-                                                    ),
-                                            )
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                            Text(
-                                                text = stringResource(R.string.wrapped_home_subtitle),
-                                                style =
-                                                    MaterialTheme.typography.bodyLarge.copy(
-                                                        textAlign = TextAlign.Center,
-                                                    ),
-                                            )
-                                            Spacer(modifier = Modifier.height(16.dp))
-                                            Button(onClick = {
-                                                navController.navigate("wrapped")
-                                            }) {
-                                                Text(stringResource(R.string.wrapped_home_cta))
-                                            }
-                                        }
-                                    } else {
-                                        LunaraLoader()
                                     }
                                 }
                             }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -46,7 +48,15 @@ fun WrappedPeriodPicker(onPeriodSelected: (WrappedPeriod) -> Unit) {
 
     var selectedPeriod by remember { mutableStateOf(WrappedPeriod.Yearly) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.linearGradient(
+                    listOf(Color(0xFF102E24), Color(0xFF172A35), Color(0xFF49321F)),
+                ),
+            ),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -55,20 +65,20 @@ fun WrappedPeriodPicker(onPeriodSelected: (WrappedPeriod) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = stringResource(R.string.wrapped_pick_period_title),
-                style = TextStyle(
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
-                )
+                text = stringResource(R.string.wrapped_pick_period_hero, WrappedConstants.year()),
+                fontFamily = bbh_bartle,
+                fontSize = 34.sp,
+                lineHeight = 42.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFC9F36B),
+                textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.wrapped_pick_period_subtitle),
                 style = TextStyle(
                     fontSize = 16.sp,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = Color.White.copy(alpha = 0.78f),
                     textAlign = TextAlign.Center
                 )
             )
@@ -81,15 +91,15 @@ fun WrappedPeriodPicker(onPeriodSelected: (WrappedPeriod) -> Unit) {
                         selectedPeriod = period
                         onPeriodSelected(period)
                     },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(10.dp),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) Color.White else Color.Transparent,
-                        contentColor = if (isSelected) Color.Black else Color.White
+                        containerColor = if (isSelected) Color(0xFFC9F36B) else Color.White.copy(alpha = 0.1f),
+                        contentColor = if (isSelected) Color(0xFF10231A) else Color.White,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .width(260.dp)
+                        .padding(vertical = 6.dp)
+                        .width(300.dp),
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -97,7 +107,7 @@ fun WrappedPeriodPicker(onPeriodSelected: (WrappedPeriod) -> Unit) {
                         Text(
                             text = stringResource(period.resId),
                             style = TextStyle(
-                                fontSize = 20.sp,
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isSelected) Color.Black else Color.White
                             )
@@ -105,7 +115,7 @@ fun WrappedPeriodPicker(onPeriodSelected: (WrappedPeriod) -> Unit) {
                         Text(
                             text = WrappedConstants.periodLabel(period),
                             style = TextStyle(
-                                fontSize = 14.sp,
+                                fontSize = 13.sp,
                                 color = if (isSelected) Color.Black.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.5f)
                             )
                         )
@@ -124,9 +134,9 @@ fun WrappedPeriodPicker(onPeriodSelected: (WrappedPeriod) -> Unit) {
                     text = stringResource(R.string.wrapped_data_ready),
                     style = TextStyle(
                         fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.6f),
-                        textAlign = TextAlign.Center
-                    )
+                        color = Color.White.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center,
+                    ),
                 )
             }
         }

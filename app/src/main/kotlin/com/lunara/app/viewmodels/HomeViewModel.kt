@@ -342,11 +342,10 @@ class HomeViewModel @Inject constructor(
     }
 
     // Offered in December and January for the year Wrapped looks back on. Seen is kept per
-    // year, so having opened last year's Wrapped doesn't hide this year's.
+    // year, while the home entry remains available for another viewing during the season.
     val showWrappedCard: StateFlow<Boolean> = context.dataStore.data.map { prefs ->
-        val showWrappedPref = prefs[ShowWrappedCardKey] ?: false
-        val seen = prefs[WrappedSeenYearKey] == WrappedConstants.year()
-        WrappedConstants.isSeason() && (!seen || showWrappedPref)
+        val showWrappedPref = prefs[ShowWrappedCardKey] ?: true
+        WrappedConstants.isSeason() && showWrappedPref
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val wrappedSeen: StateFlow<Boolean> = context.dataStore.data.map { prefs ->
