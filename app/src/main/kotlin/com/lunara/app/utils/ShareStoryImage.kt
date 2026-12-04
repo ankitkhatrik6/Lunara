@@ -43,45 +43,59 @@ import kotlin.math.roundToInt
  */
 object ShareStoryImage {
 
+    data class Entry(
+        val title: String,
+        val subtitle: String,
+        val coverArtUrl: String?,
+    )
+
     private const val WIDTH = 1080
     private const val HEIGHT = 1920
+        entries: List<Entry> = emptyList(),
+        wrappedFooterLabel: String? = null,
 
     // Lunara's palette, matching the app theme. Used as the backdrop when the artwork has no
     // image to show (a blank cover, or a failed load) so the card is never a grey void.
     private const val FALLBACK_TOP = 0xFF1ED760.toInt()
     private const val FALLBACK_BOTTOM = 0xFF0A2A16.toInt()
-    private const val INK = 0xFFFFFFFF.toInt()
-    private const val INK_SOFT = 0xE6FFFFFF.toInt()
-
-    // One loader for the whole app, built once. A fresh ImageLoader per share spins up its own
-    // thread pool and memory cache every time, which is wasteful and can stall the UI while it
-    // warms up — the "Lunara isn't responding" hitch when opening the share sheet.
-    @Volatile
-    private var cachedLoader: ImageLoader? = null
-
-    private fun imageLoader(context: Context): ImageLoader =
-        cachedLoader ?: synchronized(this) {
-            cachedLoader ?: ImageLoader(context).also { cachedLoader = it }
-        }
-
-    @Suppress("UNUSED_PARAMETER")
-    suspend fun create(
-        context: Context,
-        coverArtUrl: String?,
+            val cover = loadCover(context, coverArtUrl, 1080)
+            val entryCovers = entries.map { loadCover(context, it.coverArtUrl, 256) }
         title: String,
         artist: String,
-        link: String,
         kindLabel: String,
         useBrandTypography: Boolean = false,
     ): Bitmap =
         withContext(Dispatchers.Default) {
             val bitmap = createBitmap(WIDTH, HEIGHT)
-            val canvas = Canvas(bitmap)
-
+            if (entries.isNotEmpty()) {
+                drawWrappedEntries(canvas, title, kindLabel, entries, entryCovers, titleTypeface)
+            } else {
+                drawCover(canvas, cover)
+                drawText(canvas, title, artist, kindLabel, titleTypeface)
+            }
+            if (wrappedFooterLabel != null) {
+                drawWrappedFooter(canvas, context, wrappedFooterLabel)
+            } else {
+                drawFooter(canvas, context)
+            }
             var cover: Bitmap? = null
+            entryCovers.forEach { it?.recycle() }
             if (!coverArtUrl.isNullOrBlank()) {
                 cover =
                     runCatching {
+
+    private suspend fun loadCover(context: Context, url: String?, size: Int): Bitmap? {
+        if (url.isNullOrBlank()) return null
+        return runCatching {
+            val request =
+                ImageRequest.Builder(context)
+                    .data(url.resize(width = size, height = size))
+                    .size(size)
+                    .allowHardware(false)
+                    .build()
+            imageLoader(context).execute(request).image?.toBitmap()?.let { scaleToCover(it, size, size) }
+        }.getOrNull()
+    }
                         // The raw thumbnail is ~60px, which is where the blur came from. Ask the
                         // server for the large copy (see resize()) so the card is drawn sharp.
                         val sharpUrl = coverArtUrl.resize(width = 1080, height = 1080)
@@ -231,6 +245,99 @@ object ShareStoryImage {
         }
     }
 
+    private fun drawWrappedEntries(
+        canvas: Canvas,
+        title: String,
+        kindLabel: String,
+        entries: List<Entry>,
+        covers: List<Bitmap?>,
+        titleTypeface: Typeface?,
+    ) {
+        val center = WIDTH / 2f
+        val eyebrow = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFC9F36B.toInt()
+            textSize = 34f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            letterSpacing = 0.12f
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(kindLabel.uppercase(), center, 152f, eyebrow)
+
+        val heading = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = INK
+            textSize = 72f
+            typeface = titleTypeface ?: Typeface.create("sans-serif", Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(title, center, 270f, heading)
+
+        val left = 74f
+        val artSize = 154f
+        val artX = left
+        val textX = left + artSize + 28f
+        val textWidth = WIDTH - textX.toInt() - 70
+        val firstTop = 350f
+        val rowHeight = 246f
+
+        entries.take(5).forEachIndexed { index, entry ->
+            val top = firstTop + index * rowHeight
+            val artRect = RectF(artX, top, artX + artSize, top + artSize)
+            val artPath = Path().apply {
+                addRoundRect(artRect, 18f, 18f, Path.Direction.CW)
+            }
+            canvas.drawRoundRect(artRect, 18f, 18f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x44FFFFFF })
+            covers.getOrNull(index)?.let { image ->
+                canvas.withClip(artPath) {
+                    drawBitmap(image, null, artRect, Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true })
+                }
+            }
+
+            val numberPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFFC9F36B.toInt()
+                textSize = 34f
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            }
+            canvas.drawText((index + 1).toString().padStart(2, '0'), textX, top + 34f, numberPaint)
+
+            val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = INK
+                textSize = 43f
+                typeface = titleTypeface ?: Typeface.create("sans-serif", Typeface.BOLD)
+            }
+            drawLeftAligned(canvas, entry.title, namePaint, textX, top + 72f, textWidth, 2)
+
+            if (entry.subtitle.isNotBlank()) {
+                val subtitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = INK_SOFT
+                    textSize = 32f
+                    typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                }
+                drawLeftAligned(canvas, entry.subtitle, subtitlePaint, textX, top + 180f, textWidth, 1)
+            }
+        }
+    }
+
+    private fun drawLeftAligned(
+        canvas: Canvas,
+        text: String,
+        paint: TextPaint,
+        x: Float,
+        y: Float,
+        width: Int,
+        maxLines: Int,
+    ) {
+        val layout = android.text.StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+            .setAlignment(android.text.Layout.Alignment.ALIGN_NORMAL)
+            .setIncludePad(false)
+            .setMaxLines(maxLines)
+            .setEllipsize(android.text.TextUtils.TruncateAt.END)
+            .build()
+        canvas.save()
+        canvas.translate(x, y)
+        layout.draw(canvas)
+        canvas.restore()
+    }
+
     /**
      * [text] wrapped to the card's width and drawn centred, up to [maxLines] with an ellipsis.
      * Returns the baseline below the last line drawn, for whatever comes next.
@@ -320,5 +427,32 @@ object ShareStoryImage {
                 isAntiAlias = true
             }
         canvas.drawText("Listen on Lunara", center, baseLine + 148f, tagPaint)
+    }
+
+    private fun drawWrappedFooter(
+        canvas: Canvas,
+        context: Context,
+        label: String,
+    ) {
+        val iconSize = 92f
+        val icon = runCatching {
+            ContextCompat.getDrawable(context, R.drawable.small_icon)?.toBitmap(192, 192)
+        }.getOrNull()
+        if (icon != null) {
+            canvas.drawBitmap(
+                icon,
+                null,
+                RectF(70f, HEIGHT - 150f, 70f + iconSize, HEIGHT - 58f),
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true },
+            )
+            icon.recycle()
+        }
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = INK
+            textSize = 34f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            textAlign = Paint.Align.RIGHT
+        }
+        canvas.drawText(label, WIDTH - 70f, HEIGHT - 88f, paint)
     }
 }

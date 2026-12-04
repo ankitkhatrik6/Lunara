@@ -52,6 +52,7 @@ import com.lunara.app.ui.menu.ShareStorySheet
 import com.lunara.app.ui.screens.wrapped.WrappedConstants
 import com.lunara.app.ui.screens.wrapped.LocalWrappedManager
 import com.lunara.app.utils.ShareLinks
+import com.lunara.app.utils.ShareStoryImage
 import com.lunara.app.ui.screens.wrapped.WrappedScreenType
 import com.lunara.app.ui.screens.wrapped.WrappedState
 import com.lunara.app.ui.screens.wrapped.pages.ConclusionPage
@@ -247,11 +248,19 @@ fun WrappedScreenContent() {
                                         bottomSheetPageState.show {
                                             ShareStorySheet(
                                                 coverArtUrl = song.thumbnailUrl,
-                                                title = song.title,
-                                                artist = song.artists.joinToString(", ") { it.name }.ifBlank { song.artistName.orEmpty() },
+                                                title = "Top Songs",
+                                                artist = "",
                                                 link = ShareLinks.song(song.id),
-                                                kindLabel = "LUNARA WRAPPED ${WrappedConstants.year()} · TOP SONG",
+                                                kindLabel = "YOUR TOP SONGS",
                                                 useWrappedTypography = true,
+                                                wrappedEntries = state.topSongs.take(5).map { top ->
+                                                    ShareStoryImage.Entry(
+                                                        title = top.title,
+                                                        subtitle = top.artists.joinToString(", ") { it.name }.ifBlank { top.artistName.orEmpty() },
+                                                        coverArtUrl = top.thumbnailUrl,
+                                                    )
+                                                },
+                                                wrappedFooterLabel = "Lunara Wrapped ${WrappedConstants.year()}",
                                             )
                                         }
                                     }
@@ -259,11 +268,19 @@ fun WrappedScreenContent() {
                                         bottomSheetPageState.show {
                                             ShareStorySheet(
                                                 coverArtUrl = artist.artist.thumbnailUrl,
-                                                title = artist.artist.name,
-                                                artist = "My top artist of ${WrappedConstants.year()}",
+                                                title = "Top Artists",
+                                                artist = "",
                                                 link = ShareLinks.artist(artist.artist.id),
-                                                kindLabel = "LUNARA WRAPPED ${WrappedConstants.year()} · TOP ARTIST",
+                                                kindLabel = "YOUR TOP ARTISTS",
                                                 useWrappedTypography = true,
+                                                wrappedEntries = state.topArtists.take(5).map { top ->
+                                                    ShareStoryImage.Entry(
+                                                        title = top.artist.name,
+                                                        subtitle = "${((top.timeListened ?: 0) / 60000).coerceAtLeast(0)} minutes listened",
+                                                        coverArtUrl = top.artist.thumbnailUrl,
+                                                    )
+                                                },
+                                                wrappedFooterLabel = "Lunara Wrapped ${WrappedConstants.year()}",
                                             )
                                         }
                                     }
