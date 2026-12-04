@@ -87,7 +87,7 @@ object ShareStoryImage {
         val cover = loadCover(context, coverArtUrl, WIDTH)
         val entryCovers = entries.map { loadCover(context, it.coverArtUrl, 256) }
         val titleTypeface = if (useBrandTypography) {
-            ResourcesCompat.getFont(context, R.font.bbh_bartle_regular)
+            ResourcesCompat.getFont(context, R.font.bbh_bartle)
         } else {
             null
         }
@@ -125,7 +125,7 @@ object ShareStoryImage {
     }
 
     private fun imageLoader(context: Context): ImageLoader {
-        return coil3.Coil.imageLoader(context)
+        return ImageLoader(context)
     }
 
     /** The backdrop: the artwork blown up behind a dark veil, or Lunara green on failure. */
