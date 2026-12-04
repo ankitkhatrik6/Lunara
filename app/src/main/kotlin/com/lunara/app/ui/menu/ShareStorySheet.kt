@@ -76,22 +76,22 @@ fun ShareStorySheet(
     var failed by remember { mutableStateOf(false) }
 
     LaunchedEffect(coverArtUrl, title, artist, link, kindLabel, useWrappedTypography, wrappedEntries, wrappedFooterLabel) {
-        image =
-            runCatching {
-                ShareStoryImage.create(
-                    context,
-                    coverArtUrl,
-                    title,
-                    artist,
-                    link,
-                    kindLabel,
-                    useBrandTypography = useWrappedTypography,
-                    entries = wrappedEntries,
-                    wrappedFooterLabel = wrappedFooterLabel,
-                )
-            }
-                .onFailure { failed = true }
-                .getOrNull()
+        try {
+            image = ShareStoryImage.create(
+                context,
+                coverArtUrl,
+                title,
+                artist,
+                link,
+                kindLabel,
+                useBrandTypography = useWrappedTypography,
+                entries = wrappedEntries,
+                wrappedFooterLabel = wrappedFooterLabel,
+            )
+        } catch (e: Exception) {
+            failed = true
+            image = null
+        }
     }
 
     Column(

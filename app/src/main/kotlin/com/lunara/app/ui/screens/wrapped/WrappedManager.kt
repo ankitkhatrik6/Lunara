@@ -153,6 +153,7 @@ class WrappedManager(
                     uniqueArtistCount = results[5] as Int,
                     totalAlbums = results[6] as Int,
                     totalMinutes = (results[7] as Long) / 1000 / 60,
+                    listeningAgeYears = ((results[7] as Long) / 1000 / 60) / (365 * 24 / 60),
                 )
             }
         }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +27,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lunara.app.ui.screens.wrapped.MessagePair
@@ -38,9 +37,9 @@ import kotlin.random.Random
 
 @Composable
 fun WrappedMinutesScreen(
-    messagePair: MessagePair?,
-    totalMinutes: Long,
-    isVisible: Boolean,
+    messagePair: MessagePair?, totalMinutes: Long,
+    listeningAgeYears: Int = 0,
+    isVisible: Boolean
 ) {
     val animatedMinutes = remember { Animatable(0f) }
     val textMeasurer = rememberTextMeasurer()
@@ -52,7 +51,6 @@ fun WrappedMinutesScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // More dynamic and overlapping decorative elements
         Box(modifier = Modifier.align(Alignment.TopStart)) {
             repeat(5) {
                 AnimatedDecorativeElement(
@@ -103,7 +101,7 @@ fun WrappedMinutesScreen(
                     color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                     fontFamily = bbh_bartle, drawStyle = Stroke(with(density) { 2.dp.toPx() })
                 )
-                val textStyle = remember(totalMinutes, maxWidth) {
+                val textStyle = remember(totalMinutes, listeningAgeYears, maxWidth) {
                     val finalText = totalMinutes.toString()
                     var style = baseStyle.copy(fontSize = 96.sp)
                     var textWidth = textMeasurer.measure(finalText, style).size.width
@@ -111,7 +109,16 @@ fun WrappedMinutesScreen(
                         style = style.copy(fontSize = style.fontSize * 0.95f)
                         textWidth = textMeasurer.measure(finalText, style).size.width
                     }
-                    style.copy(lineHeight = style.fontSize * 1.08f)
+                    val listeningAgeText = if (listeningAgeYears > 0) {
+                        " (${listeningAgeYears} year${if (listeningAgeYears > 1) "s" else ""} of vibing)"
+                    } else {
+                        ""
+                    }
+                    style.copy(lineHeight = style.fontSize * 1.08f) + TextStyle(
+                        fontSize = 24.sp,
+                        color = Color.White.copy(alpha = 0.5f),
+                        textAlign = TextAlign.Center
+                    ).copy(lineHeight = 24.sp * 1.08f).copy(fontFamily = bbh_bartle)
                 }
                 Text(
                     text = animatedMinutes.value.toInt().toString(),
@@ -132,13 +139,18 @@ fun WrappedMinutesScreen(
 }
 
 @Composable
-fun FormattedText(text: String, modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle) {
+fun FormattedText(text: String, modifier: Modifier = Modifier, style: TextStyle) {
     val annotatedString = buildAnnotatedString {
-        val parts = text.split("(?:\\*\\*)|(?<=\\*\\*)".toRegex())
+        val parts = text.split(Regex("\\*\\*"))
         var isBold = false
         for (part in parts) {
-            if (part == "**") isBold = !isBold
-            else withStyle(SpanStyle(fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal)) { append(part) }
+            if (part == "**") {
+                isBold = !isBold
+            } else {
+                withStyle(SpanStyle(fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal)) {
+                    append(part)
+                }
+            }
         }
     }
     Text(annotatedString, modifier, style = style)

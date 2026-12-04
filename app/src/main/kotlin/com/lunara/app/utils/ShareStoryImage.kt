@@ -1,5 +1,6 @@
 /**
  * Ankit Khatri KC (C) 2026
+ * Metrolist Project (C) 2026
  * Licensed under GPL-3.0
  */
 
@@ -19,7 +20,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
-import androidx.core.graphics.withClip
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -51,38 +51,65 @@ object ShareStoryImage {
 
     private const val WIDTH = 1080
     private const val HEIGHT = 1920
-        entries: List<Entry> = emptyList(),
-        wrappedFooterLabel: String? = null,
 
     // Lunara's palette, matching the app theme. Used as the backdrop when the artwork has no
     // image to show (a blank cover, or a failed load) so the card is never a grey void.
     private const val FALLBACK_TOP = 0xFF1ED760.toInt()
     private const val FALLBACK_BOTTOM = 0xFF0A2A16.toInt()
-            val cover = loadCover(context, coverArtUrl, 1080)
-            val entryCovers = entries.map { loadCover(context, it.coverArtUrl, 256) }
+
+    val INK = 0xFFFFFFFF.toInt()
+    val INK_SOFT = 0xFFB3B3B3.toInt()
+
+    /**
+     * Creates a wrapped story bitmap with entries, title, artist, and kind label.
+     *
+     * @param context the Android context
+     * @param coverArtUrl the cover art URL
+     * @param title the main title text
+     * @param artist the artist name
+     * @param kindLabel the kind label (e.g. "Your Wrapped")
+     * @param useBrandTypography whether to use the brand font
+     * @param entries list of entries to display (optional)
+     * @param wrappedFooterLabel optional footer label (e.g. "Lunara Wrapped")
+     * @return the generated Bitmap
+     */
+    suspend fun create(
+        context: Context,
+        coverArtUrl: String?,
         title: String,
         artist: String,
         kindLabel: String,
         useBrandTypography: Boolean = false,
-    ): Bitmap =
-        withContext(Dispatchers.Default) {
-            val bitmap = createBitmap(WIDTH, HEIGHT)
-            if (entries.isNotEmpty()) {
-                drawWrappedEntries(canvas, title, kindLabel, entries, entryCovers, titleTypeface)
-            } else {
-                drawCover(canvas, cover)
-                drawText(canvas, title, artist, kindLabel, titleTypeface)
-            }
-            if (wrappedFooterLabel != null) {
-                drawWrappedFooter(canvas, context, wrappedFooterLabel)
-            } else {
-                drawFooter(canvas, context)
-            }
-            var cover: Bitmap? = null
-            entryCovers.forEach { it?.recycle() }
-            if (!coverArtUrl.isNullOrBlank()) {
-                cover =
-                    runCatching {
+        entries: List<Entry> = emptyList(),
+        wrappedFooterLabel: String? = null,
+    ): Bitmap = withContext(Dispatchers.Default) {
+        val bitmap = createBitmap(WIDTH, HEIGHT)
+        val cover = loadCover(context, coverArtUrl, WIDTH)
+        val entryCovers = entries.map { loadCover(context, it.coverArtUrl, 256) }
+        val titleTypeface = if (useBrandTypography) {
+            ResourcesCompat.getFont(context, R.font.bbh_bartle_regular)
+        } else {
+            null
+        }
+
+        if (entries.isNotEmpty()) {
+            drawWrappedEntries(bitmap, title, kindLabel, entries, entryCovers, titleTypeface)
+        } else {
+            drawCover(bitmap, cover)
+            drawText(bitmap, title, artist, kindLabel, titleTypeface)
+        }
+
+        if (wrappedFooterLabel != null) {
+            drawWrappedFooter(bitmap, context, wrappedFooterLabel)
+        } else {
+            drawFooter(bitmap, context)
+        }
+
+        entryCovers.forEach { it?.recycle() }
+        cover?.recycle()
+
+        bitmap
+    }
 
     private suspend fun loadCover(context: Context, url: String?, size: Int): Bitmap? {
         if (url.isNullOrBlank()) return null
@@ -96,39 +123,17 @@ object ShareStoryImage {
             imageLoader(context).execute(request).image?.toBitmap()?.let { scaleToCover(it, size, size) }
         }.getOrNull()
     }
-                        // The raw thumbnail is ~60px, which is where the blur came from. Ask the
-                        // server for the large copy (see resize()) so the card is drawn sharp.
-                        val sharpUrl = coverArtUrl.resize(width = 1080, height = 1080)
-                        val request =
-                            ImageRequest
-                                .Builder(context)
-                                .data(sharpUrl)
-                                .size(1080)
-                                .allowHardware(false)
-                                .build()
-                        imageLoader(context).execute(request).image?.toBitmap()?.let { scaleToCover(it, 1080, 1080) }
-                    }.getOrNull()
-            }
 
-            drawBackdrop(canvas, cover)
-            drawCover(canvas, cover)
-            val titleTypeface = if (useBrandTypography) {
-                ResourcesCompat.getFont(context, R.font.bbh_bartle_regular)
-            } else {
-                null
-            }
-            drawText(canvas, title, artist, kindLabel, titleTypeface)
-            drawFooter(canvas, context)
-            cover?.recycle()
-
-            bitmap
-        }
+    private fun imageLoader(context: Context): ImageLoader {
+        return coil3.Coil.imageLoader(context)
+    }
 
     /** The backdrop: the artwork blown up behind a dark veil, or Lunara green on failure. */
     private fun drawBackdrop(
-        canvas: Canvas,
+        bitmap: Bitmap,
         cover: Bitmap?,
     ) {
+        val canvas = Canvas(bitmap)
         val paint = Paint()
         if (cover != null) {
             val full = scaleToCover(cover, WIDTH, HEIGHT)
@@ -179,9 +184,10 @@ object ShareStoryImage {
 
     /** The artwork itself: a big rounded square, high up the card. */
     private fun drawCover(
-        canvas: Canvas,
+        bitmap: Bitmap,
         cover: Bitmap?,
     ) {
+        val canvas = Canvas(bitmap)
         val size = WIDTH * 0.78f
         val left = (WIDTH - size) / 2f
         val top = HEIGHT * 0.10f
@@ -201,12 +207,13 @@ object ShareStoryImage {
      * artwork. Sized for a story viewed full-screen: readable without squinting.
      */
     private fun drawText(
-        canvas: Canvas,
+        bitmap: Bitmap,
         title: String,
         artist: String,
         kindLabel: String,
         titleTypeface: Typeface?,
     ) {
+        val canvas = Canvas(bitmap)
         val center = WIDTH / 2f
         var y = HEIGHT * 0.10f + WIDTH * 0.78f + 72f
 
@@ -246,13 +253,14 @@ object ShareStoryImage {
     }
 
     private fun drawWrappedEntries(
-        canvas: Canvas,
+        bitmap: Bitmap,
         title: String,
         kindLabel: String,
         entries: List<Entry>,
         covers: List<Bitmap?>,
         titleTypeface: Typeface?,
     ) {
+        val canvas = Canvas(bitmap)
         val center = WIDTH / 2f
         val eyebrow = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFC9F36B.toInt()
@@ -349,9 +357,6 @@ object ShareStoryImage {
         firstBaseline: Float,
         maxLines: Int,
     ): Float {
-        // Wrap by words to the card's usable width, then draw each line with a single centred
-        // drawText at the card's centre. StaticLayout was tried here and shifted the block to the
-        // left: its textAlign handling plus a translation offset double-counted the centring.
         val center = WIDTH / 2f
         val maxWidth = WIDTH * 0.86f
         val lines = wrapWords(text, paint, maxWidth).take(maxLines)
@@ -391,9 +396,10 @@ object ShareStoryImage {
      * no link text — the link already travels with the picture when it is sent.
      */
     private fun drawFooter(
-        canvas: Canvas,
+        bitmap: Bitmap,
         context: Context,
     ) {
+        val canvas = Canvas(bitmap)
         val center = WIDTH / 2f
         val baseLine = HEIGHT * 0.885f
 
@@ -407,6 +413,7 @@ object ShareStoryImage {
                 Paint().apply { isAntiAlias = true },
             )
         }
+        icon.recycle()
 
         val namePaint =
             TextPaint().apply {
@@ -430,10 +437,11 @@ object ShareStoryImage {
     }
 
     private fun drawWrappedFooter(
-        canvas: Canvas,
+        bitmap: Bitmap,
         context: Context,
         label: String,
     ) {
+        val canvas = Canvas(bitmap)
         val iconSize = 92f
         val icon = runCatching {
             ContextCompat.getDrawable(context, R.drawable.small_icon)?.toBitmap(192, 192)

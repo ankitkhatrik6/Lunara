@@ -336,6 +336,7 @@ fun WrappedScreenContent() {
                     WrappedMinutesScreen(
                         messagePair = messagePair,
                         totalMinutes = state.totalMinutes,
+                        listeningAgeYears = state.listeningAgeYears,
                         isVisible = pagerState.currentPage == screens.indexOf(WrappedScreenType.MinutesReveal),
                     )
                 }

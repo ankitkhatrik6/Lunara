@@ -363,3 +363,99 @@
     <string name="wrapped_home_cta">View Wrapped</string>
     <string name="wrapped_intro_track_label">Your intro track</string>
 </resources>
+
+    <!-- Home card -->
+    <string name="wrapped_home_title">Your Lunara Wrapped 2026 is here</string>
+    <string name="wrapped_home_subtitle">See your year in music</string>
+    <string name="wrapped_home_cta">View Wrapped</string>
+
+    <!-- Intro -->
+    <string name="wrapped_intro_title">Lunara Wrapped</string>
+    <string name="wrapped_intro_subtitle">Your 2026 music story</string>
+    <string name="wrapped_logo_content_description">Lunara logo</string>
+
+    <!-- Period picker -->
+    <string name="wrapped_pick_period_title">Pick your period</string>
+    <string name="wrapped_pick_period_subtitle">Choose how far back to look</string>
+    <string name="wrapped_data_ready">Data ready for this period</string>
+
+    <!-- Minutes -->
+    <string name="wrapped_minutes_title">Minutes Listened</string>
+    <string name="wrapped_minutes_subtitle">Your total listening time this year</string>
+    <string name="wrapped_story_minutes_label">minutes listened</string>
+    <string name="wrapped_story_header">Your Lunara Wrapped</string>
+    <string name="wrapped_story_subtitle">Your %s in music</string>
+    <string name="wrapped_story_top_song">Top Song</string>
+    <string name="wrapped_story_top_artist">Top Artist</string>
+    <string name="wrapped_story_top_album">Top Album</string>
+    <string name="wrapped_story_listened_to">Top %d artists</string>
+    <string name="wrapped_story_close">Close</string>
+    <string name="wrapped_story_share">Share</string>
+
+    <!-- Listening Age -->
+    <string name="wrapped_listening_age_title">Listening Age</string>
+    <string name="wrapped_listening_age_subtitle">How long you\'ve been vibing</string>
+    <string name="wrapped_listening_age_years">years old</string>
+
+    <!-- Total Songs -->
+    <string name="wrapped_total_songs_title">Total Songs</string>
+    <string name="wrapped_total_songs_subtitle">Unique songs you discovered</string>
+
+    <!-- Top Song -->
+    <string name="wrapped_top_song_title">Your Top Song</string>
+    <string name="wrapped_top_song_album_art_content_description">Top song album art</string>
+    <string name="wrapped_top_song_listening_time">%d minutes listened</string>
+    <string name="wrapped_no_data">No data</string>
+
+    <!-- Top 5 Songs -->
+    <string name="wrapped_top_5_songs_title">Top 5 Songs</string>
+    <string name="wrapped_artist_listening_time">%d minutes</string>
+    <string name="and">and</string>
+
+    <!-- Total Artists -->
+    <string name="wrapped_total_artists_title">Total Artists</string>
+    <string name="wrapped_total_artists_subtitle">Unique artists you listened to</string>
+
+    <!-- Top Artist -->
+    <string name="wrapped_top_artist_title">Your Top Artist</string>
+    <string name="wrapped_top_artist_image_content_description">Top artist image</string>
+    <string name="wrapped_top_artist_listening_time">%d minutes listened</string>
+
+    <!-- Total Albums -->
+    <string name="wrapped_total_albums_title">Total Albums</string>
+    <string name="wrapped_total_albums_subtitle">Unique albums you explored</string>
+
+    <!-- Top Album -->
+    <string name="wrapped_top_album_title">Your Top Album</string>
+    <string name="wrapped_album_listening_time">%d minutes listened</string>
+
+    <!-- Top 5 Albums -->
+    <string name="wrapped_top_5_albums_title">Top 5 Albums</string>
+    <string name="wrapped_album_listening_time_minutes">%d min</string>
+
+    <!-- Playlist -->
+    <string name="wrapped_playlist_ready">Your Wrapped Playlist</string>
+    <string name="wrapped_playlist_title">Lunara %d</string>
+    <string name="wrapped_playlist_saved">Saved!</string>
+    <string name="wrapped_create_playlist">Create Playlist</string>
+    <string name="wrapped_album_cover_desc">Album cover</string>
+    <string name="album_art_for">Album art for %s</string>
+
+    <!-- Conclusion -->
+    <string name="wrapped_thank_you">Thanks for listening</string>
+    <string name="wrapped_special_thanks">Made with ❤️ by Lunara</string>
+    <string name="wrapped_close">Close</string>
+    <string name="wrapped_share_story">Share Story</string>
+
+    <!-- Sharing -->
+    <string name="wrapped_share_instagram_story">Instagram Story</string>
+    <string name="wrapped_share_download_device">Download to Device</string>
+    <string name="wrapped_share_copy_link">Copy Link</string>
+    <string name="wrapped_share_downloaded">Downloaded to Downloads folder</string>
+    <string name="wrapped_share_link_copied">Link copied to clipboard</string>
+    <string name="wrapped_share_title">Share your Lunara Wrapped</string>
+    <string name="wrapped_share_message">Check out my Lunara Wrapped 2026! I listened to %d minutes of music this year. %s</string>
+    <string name="wrapped_link_base">https://lunara.ankitak.com.np/wrapped</string>
+    <string name="found_in_settings_content">You can re-enable Wrapped in Settings &gt; Content</string>
+    <string name="show_wrapped_card">Show Wrapped Card</string>
+    <string name="show_wrapped_card_desc">Show the Lunara Wrapped card on your home screen</string>
