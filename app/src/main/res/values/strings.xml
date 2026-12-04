@@ -358,11 +358,7 @@
     <string name="wrapped_yearly_message">Check out your yearly wrapped summary</string>
 
     <!-- Home card -->
-    <string name="wrapped_home_title">Your Lunara Wrapped %1$d is here</string>
-    <string name="wrapped_home_subtitle">See your year in music</string>
-    <string name="wrapped_home_cta">View Wrapped</string>
     <string name="wrapped_intro_track_label">Your intro track</string>
-</resources>
 
     <!-- Home card -->
     <string name="wrapped_home_title">Your Lunara Wrapped 2026 is here</string>
@@ -459,3 +455,4 @@
     <string name="found_in_settings_content">You can re-enable Wrapped in Settings &gt; Content</string>
     <string name="show_wrapped_card">Show Wrapped Card</string>
     <string name="show_wrapped_card_desc">Show the Lunara Wrapped card on your home screen</string>
+</resources>
