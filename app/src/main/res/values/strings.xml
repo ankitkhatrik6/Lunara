@@ -359,8 +359,6 @@
 
     <!-- Home card -->
     <string name="wrapped_intro_track_label">Your intro track</string>
-
-    <!-- Home card -->
     <string name="wrapped_home_title">Your Lunara Wrapped 2026 is here</string>
     <string name="wrapped_home_subtitle">See your year in music</string>
     <string name="wrapped_home_cta">View Wrapped</string>
