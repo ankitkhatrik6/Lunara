@@ -16,7 +16,6 @@ No account, no cookies, no tracking.
 [![Media3](https://img.shields.io/badge/Audio-Media3-27CE65?style=flat-square&logoColor=27CE65&labelColor=000000&logo=android)](#technology)
 [![Gradle](https://img.shields.io/badge/Build-Gradle-27CE65?style=flat-square&logoColor=27CE65&labelColor=000000&logo=gradle)](#building)
 [![License](https://img.shields.io/badge/License-GPL--3.0-27CE65?style=flat-square&logoColor=27CE65&labelColor=000000&logo=gnu)](LICENSE)
-
 [![Releases](https://img.shields.io/github/v/release/ankitkhatrik6/lunara?include_prereleases&sort=semver&label=Release&color=27CE65&style=flat-square&logoColor=27CE65&labelColor=000000&logo=github)](https://github.com/ankitkhatrik6/lunara/releases/latest)
 [![No sign-in](https://img.shields.io/badge/Sign--in-Not_required-27CE65?style=flat-square&logoColor=27CE65&labelColor=000000)](#privacy)
 
