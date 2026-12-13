@@ -88,7 +88,6 @@ import androidx.compose.ui.res.stringResource
 import com.lunara.app.ui.screens.settings.PlayerDesignScreen
 import com.lunara.app.ui.screens.settings.UpdaterScreen
 
-import com.lunara.app.ui.screens.wrapped.WrappedScreen
 import com.lunara.app.utils.rememberEnumPreference
 import com.lunara.app.utils.rememberPreference
 
@@ -438,8 +437,6 @@ fun NavGraphBuilder.navigationBuilder(
         LoginScreen(navController)
     }
 
-    composable("wrapped") {
-        WrappedScreen()
     }
 
     composable("equalizer") {

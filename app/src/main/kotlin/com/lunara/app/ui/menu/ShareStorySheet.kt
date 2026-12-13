@@ -44,7 +44,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lunara.app.R
 import com.lunara.app.utils.ComposeToImage
-import com.lunara.app.utils.ShareStoryImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -66,33 +65,11 @@ fun ShareStorySheet(
     artist: String,
     link: String,
     kindLabel: String,
-    useWrappedTypography: Boolean = false,
-    wrappedEntries: List<ShareStoryImage.Entry> = emptyList(),
-    wrappedFooterLabel: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var image by remember { mutableStateOf<Bitmap?>(null) }
     var failed by remember { mutableStateOf(false) }
-
-    LaunchedEffect(coverArtUrl, title, artist, link, kindLabel, useWrappedTypography, wrappedEntries, wrappedFooterLabel) {
-        try {
-            image = ShareStoryImage.create(
-                context,
-                coverArtUrl,
-                title,
-                artist,
-                link,
-                kindLabel,
-                useBrandTypography = useWrappedTypography,
-                entries = wrappedEntries,
-                wrappedFooterLabel = wrappedFooterLabel,
-            )
-        } catch (e: Exception) {
-            failed = true
-            image = null
-        }
-    }
 
     Column(
         modifier = Modifier
